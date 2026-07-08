@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetX — Network Management &amp; DDI</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Net<span class="x">X</span></h1>
+  <nav id="tabs">
+    <button data-tab="dashboard" class="active">Dashboard</button>
+    <button data-tab="devices">Devices</button>
+    <button data-tab="ipam">IPAM</button>
+    <button data-tab="dns">DNS</button>
+    <button data-tab="dhcp">DHCP</button>
+    <button data-tab="alerts">Alerts</button>
+    <button data-tab="config">Config</button>
+    <button data-tab="topology">Topology</button>
+  </nav>
+  <div class="actions">
+    <button id="btn-discover" title="Run a simulated discovery sweep">Discover</button>
+    <button id="btn-poll" title="Poll all devices now">Poll now</button>
+  </div>
+</header>
+
+<main>
+  <section id="tab-dashboard" class="tab active">
+    <div id="summary-cards" class="cards"></div>
+    <h2>Recent discovery jobs</h2>
+    <table id="jobs-table"><thead><tr>
+      <th>Target</th><th>Method</th><th>Status</th><th>Found</th><th>Detail</th>
+    </tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="tab-devices" class="tab">
+    <h2>Device inventory</h2>
+    <table id="devices-table"><thead><tr>
+      <th>Status</th><th>Hostname</th><th>Mgmt IP</th><th>Vendor</th>
+      <th>Model</th><th>Role</th><th>Site</th><th>Last polled</th>
+    </tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="tab-ipam" class="tab">
+    <h2>Networks</h2>
+    <form id="network-form" class="inline-form">
+      <input name="cidr" placeholder="10.20.0.0/24" required>
+      <input name="description" placeholder="description">
+      <button>Add network</button>
+    </form>
+    <table id="networks-table"><thead><tr>
+      <th>CIDR</th><th>Description</th><th>Site</th><th>Used / Total</th><th>Utilization</th><th></th>
+    </tr></thead><tbody></tbody></table>
+    <h2 id="ips-heading" hidden>Addresses</h2>
+    <table id="ips-table" hidden><thead><tr>
+      <th>Address</th><th>Status</th><th>Hostname</th><th>MAC</th><th>Source</th>
+    </tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="tab-dns" class="tab">
+    <h2>Zones</h2>
+    <form id="zone-form" class="inline-form">
+      <input name="name" placeholder="example.com" required>
+      <select name="kind"><option value="forward">forward</option><option value="reverse">reverse</option></select>
+      <button>Add zone</button>
+    </form>
+    <table id="zones-table"><thead><tr>
+      <th>Zone</th><th>Kind</th><th>Serial</th><th></th>
+    </tr></thead><tbody></tbody></table>
+    <div id="records-panel" hidden>
+      <h2 id="records-heading"></h2>
+      <form id="record-form" class="inline-form">
+        <input name="name" placeholder="www" required>
+        <select name="rtype">
+          <option>A</option><option>AAAA</option><option>CNAME</option>
+          <option>MX</option><option>TXT</option><option>NS</option><option>SRV</option>
+        </select>
+        <input name="value" placeholder="10.20.0.5" required>
+        <label><input type="checkbox" name="create_ptr"> auto-PTR</label>
+        <button>Add record</button>
+      </form>
+      <table id="records-table"><thead><tr>
+        <th>Name</th><th>Type</th><th>Value</th><th>TTL</th><th></th>
+      </tr></thead><tbody></tbody></table>
+      <pre id="zone-export" class="code"></pre>
+    </div>
+  </section>
+
+  <section id="tab-dhcp" class="tab">
+    <h2>Scopes</h2>
+    <form id="scope-form" class="inline-form">
+      <input name="name" placeholder="scope name" required>
+      <input name="subnet" placeholder="10.20.0.0/24" required>
+      <input name="range_start" placeholder="10.20.0.100" required>
+      <input name="range_end" placeholder="10.20.0.200" required>
+      <input name="router" placeholder="gateway">
+      <button>Add scope</button>
+    </form>
+    <table id="scopes-table"><thead><tr>
+      <th>Name</th><th>Subnet</th><th>Range</th><th>Router</th><th></th>
+    </tr></thead><tbody></tbody></table>
+    <div id="leases-panel" hidden>
+      <h2 id="leases-heading"></h2>
+      <form id="lease-form" class="inline-form">
+        <input name="mac" placeholder="aa:bb:cc:dd:ee:ff" required>
+        <input name="hostname" placeholder="hostname">
+        <button>Request lease</button>
+      </form>
+      <table id="leases-table"><thead><tr>
+        <th>IP</th><th>MAC</th><th>Hostname</th><th>State</th><th>Ends</th><th></th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+    <p><a href="/api/dhcp/export?format=isc" target="_blank">Export dhcpd.conf</a> ·
+       <a href="/api/dhcp/export?format=kea" target="_blank">Export Kea JSON</a></p>
+  </section>
+
+  <section id="tab-alerts" class="tab">
+    <h2>Alerts</h2>
+    <table id="alerts-table"><thead><tr>
+      <th>Severity</th><th>Message</th><th>Status</th><th>Raised</th><th></th>
+    </tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="tab-config" class="tab">
+    <h2>Configuration management</h2>
+    <div class="inline-form">
+      <select id="config-device"></select>
+      <button id="btn-backup">Backup config</button>
+      <button id="btn-audit">Run compliance audit</button>
+    </div>
+    <table id="snapshots-table"><thead><tr>
+      <th>Version</th><th>Source</th><th>Taken</th><th>SHA-256</th>
+    </tr></thead><tbody></tbody></table>
+    <table id="audit-table" hidden><thead><tr>
+      <th>Device</th><th>Policy</th><th>Result</th><th>Severity</th>
+    </tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="tab-topology" class="tab">
+    <div class="inline-form">
+      <select id="path-src"></select>
+      <select id="path-dst"></select>
+      <button id="btn-path">Find path</button>
+      <span id="path-result"></span>
+    </div>
+    <svg id="topo-canvas" width="100%" height="560" viewBox="0 0 800 560"></svg>
+  </section>
+</main>
+
+<div id="toast" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

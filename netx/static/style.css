@@ -1,0 +1,83 @@
+:root {
+  --bg: #0e1420; --panel: #17202f; --border: #26324a;
+  --text: #dbe4f3; --muted: #8395b3; --accent: #38bdf8;
+  --ok: #34d399; --warn: #fbbf24; --crit: #f87171;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--text);
+  font: 14px/1.5 "Segoe UI", system-ui, sans-serif; }
+
+header { display: flex; align-items: center; gap: 24px; padding: 10px 20px;
+  background: var(--panel); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+h1 { font-size: 22px; letter-spacing: 1px; }
+h1 .x { color: var(--accent); }
+h2 { font-size: 16px; margin: 18px 0 8px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .5px; }
+
+nav button, .actions button, .inline-form button {
+  background: transparent; color: var(--text); border: 1px solid var(--border);
+  padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+nav button.active { background: var(--accent); color: #04121e; border-color: var(--accent); }
+nav button:hover, .actions button:hover, .inline-form button:hover { border-color: var(--accent); }
+.actions { margin-left: auto; display: flex; gap: 8px; }
+.actions button { background: #123047; }
+
+main { padding: 20px; max-width: 1280px; margin: 0 auto; }
+.tab { display: none; }
+.tab.active { display: block; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px; margin-bottom: 10px; }
+.card { background: var(--panel); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 16px; }
+.card .value { font-size: 28px; font-weight: 600; }
+.card .label { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+.card.crit .value { color: var(--crit); }
+.card.ok .value { color: var(--ok); }
+
+table { width: 100%; border-collapse: collapse; background: var(--panel);
+  border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  margin-bottom: 16px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+tbody tr:hover { background: #1c2940; }
+tr.clickable { cursor: pointer; }
+
+.inline-form { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+  align-items: center; }
+.inline-form input, .inline-form select {
+  background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px;
+  font-size: 11px; font-weight: 600; }
+.badge.up, .badge.active-lease, .badge.compliant { background: #0c3a2c; color: var(--ok); }
+.badge.down, .badge.critical, .badge.violation, .badge.conflict { background: #431418; color: var(--crit); }
+.badge.warning, .badge.expired { background: #423410; color: var(--warn); }
+.badge.unknown, .badge.info, .badge.released { background: #1f2c42; color: var(--muted); }
+
+.code { background: #0a0f18; border: 1px solid var(--border); border-radius: 8px;
+  padding: 12px; font: 12px/1.5 ui-monospace, monospace; overflow-x: auto;
+  white-space: pre; margin-bottom: 16px; }
+
+#topo-canvas { background: var(--panel); border: 1px solid var(--border);
+  border-radius: 10px; margin-top: 10px; }
+.topo-link { stroke: #3b4a68; stroke-width: 2; }
+.topo-link.path { stroke: var(--accent); stroke-width: 4; }
+.topo-node circle { fill: #123047; stroke: var(--accent); stroke-width: 2; cursor: grab; }
+.topo-node.router circle { stroke: #a78bfa; }
+.topo-node.firewall circle { stroke: var(--crit); }
+.topo-node.server circle { stroke: var(--ok); }
+.topo-node text { fill: var(--text); font-size: 11px; text-anchor: middle;
+  pointer-events: none; }
+
+#toast { position: fixed; bottom: 24px; right: 24px; background: #123047;
+  border: 1px solid var(--accent); color: var(--text); padding: 10px 18px;
+  border-radius: 8px; z-index: 10; }
+#toast.error { border-color: var(--crit); }
+a { color: var(--accent); }
+button.small { padding: 2px 8px; font-size: 11px; background: transparent;
+  color: var(--muted); border: 1px solid var(--border); border-radius: 5px;
+  cursor: pointer; }
+button.small:hover { color: var(--crit); border-color: var(--crit); }
